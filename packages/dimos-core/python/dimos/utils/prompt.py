@@ -21,6 +21,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import termios
 from typing import Any
 
 
@@ -40,6 +41,13 @@ def confirm(message: str, *, default: bool = True) -> bool:
 
     # No default in interactive mode — require explicit y/n
     return typer.confirm(message)
+
+
+def ask(question: str) -> str:
+    """``input()``, but a key typed before the question appeared does not answer it."""
+    if sys.stdin.isatty():
+        termios.tcflush(sys.stdin, termios.TCIFLUSH)
+    return input(question)
 
 
 def sudo_run(*args: Any, **kwargs: Any) -> subprocess.CompletedProcess[str]:
